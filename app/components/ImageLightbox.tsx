@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- The lightbox displays arbitrary natural image dimensions. */
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
 export type LightboxItem = {
@@ -27,6 +27,11 @@ export default function ImageLightbox({
   onNext,
 }: Props) {
   const item = items[index];
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setLoading(true);
+  }, [item?.src]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -57,7 +62,7 @@ export default function ImageLightbox({
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="relative flex max-h-full max-w-7xl flex-col items-center gap-4">
+      <div className="relative flex max-h-full min-h-32 min-w-32 max-w-7xl flex-col items-center gap-4">
         <button
           type="button"
           onClick={onClose}
@@ -68,17 +73,25 @@ export default function ImageLightbox({
         </button>
 
         <img
+          key={item.src}
           src={item.src}
           alt={item.alt}
           className="max-h-[calc(100vh-12rem)] max-w-[calc(100vw-2rem)] object-contain shadow-2xl sm:max-w-[calc(100vw-8rem)]"
+          onLoad={() => setLoading(false)}
         />
+
+        {loading && (
+          <div className="absolute inset-0 flex items-center justify-center" aria-live="polite">
+            <span className="rounded-full bg-black/60 px-4 py-2 text-sm text-white">Loading image…</span>
+          </div>
+        )}
 
         {items.length > 1 && (
           <>
             <button
               type="button"
               onClick={onPrevious}
-              className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-black/50 px-4 py-2 text-3xl text-white transition hover:bg-black/80 focus:outline-none focus:ring-2 focus:ring-white sm:-left-16"
+              className="fixed left-2 top-1/2 z-10 -translate-y-1/2 rounded-full bg-black/50 px-4 py-2 text-3xl text-white transition hover:bg-black/80 focus:outline-none focus:ring-2 focus:ring-white sm:left-6"
               aria-label="Previous image"
             >
               &#8249;
@@ -86,7 +99,7 @@ export default function ImageLightbox({
             <button
               type="button"
               onClick={onNext}
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-black/50 px-4 py-2 text-3xl text-white transition hover:bg-black/80 focus:outline-none focus:ring-2 focus:ring-white sm:-right-16"
+              className="fixed right-2 top-1/2 z-10 -translate-y-1/2 rounded-full bg-black/50 px-4 py-2 text-3xl text-white transition hover:bg-black/80 focus:outline-none focus:ring-2 focus:ring-white sm:right-6"
               aria-label="Next image"
             >
               &#8250;
