@@ -19,7 +19,15 @@ export function MediaPlayer({ image, onOpen, className = "", showTitle = true }:
   if (image.type === "video") {
     return (
       <div className={`overflow-hidden rounded-xl bg-neutral-200 shadow-lg dark:bg-neutral-800 ${className}`}>
-        <ReactPlayer url={image.url} width="100%" height="auto" controls />
+        <div className="relative aspect-video w-full">
+          <ReactPlayer
+            className="absolute inset-0 [&>div]:!h-full [&>div]:!w-full [&_iframe]:!h-full [&_iframe]:!w-full"
+            url={image.url}
+            width="100%"
+            height="100%"
+            controls
+          />
+        </div>
         {showTitle && (image.title || image.description) && (
           <Caption title={image.title} description={image.description} />
         )}
