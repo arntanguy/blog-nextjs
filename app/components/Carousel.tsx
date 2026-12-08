@@ -81,6 +81,7 @@ export default function Carousel({
   mediaClassName?: string;
 }) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [expanded, setExpanded] = useState(false);
   const images = useMemo(
     () =>
       carousel.images.map((image) => ({
@@ -121,10 +122,19 @@ export default function Carousel({
                 const imageIndex = images
                   .slice(0, index)
                   .filter((item) => item.type !== "video").length;
+                const visibilityClass = expanded
+                  ? ""
+                  : index < 4
+                    ? ""
+                    : index < 6
+                      ? "hidden sm:block"
+                      : index < 9
+                        ? "hidden lg:block"
+                        : "hidden";
                 return (
                   <div
                     key={`${image.url}-${index}`}
-                    className="break-inside-avoid"
+                    className={`break-inside-avoid ${visibilityClass}`}
                     style={{ columnSpan: image.large ? "all" : "none" }}
                   >
                     <MediaPlayer
@@ -137,6 +147,23 @@ export default function Carousel({
                 );
               })}
             </div>
+            {(expanded || images.length > 4) && (
+              <>
+                <div className="mt-8 flex justify-center sm:hidden">
+                  <ExpandButton expanded={expanded} onClick={() => setExpanded((current) => !current)} />
+                </div>
+                {(expanded || images.length > 6) && (
+                  <div className="mt-8 hidden justify-center sm:flex lg:hidden">
+                    <ExpandButton expanded={expanded} onClick={() => setExpanded((current) => !current)} />
+                  </div>
+                )}
+                {(expanded || images.length > 9) && (
+                  <div className="mt-8 hidden justify-center lg:flex">
+                    <ExpandButton expanded={expanded} onClick={() => setExpanded((current) => !current)} />
+                  </div>
+                )}
+              </>
+            )}
           </div>
         </div>
       </FullWidth>
@@ -162,5 +189,18 @@ export default function Carousel({
         />
       )}
     </>
+  );
+}
+
+function ExpandButton({ expanded, onClick }: { expanded: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-expanded={expanded}
+      className="rounded-full border border-gray-500/50 bg-white/70 px-5 py-2 text-sm font-semibold text-gray-800 shadow-sm backdrop-blur transition hover:bg-white focus:outline-none focus:ring-2 focus:ring-primary dark:border-gray-400/40 dark:bg-gray-900/50 dark:text-gray-100 dark:hover:bg-gray-900"
+    >
+      {expanded ? "Show fewer images" : "Show more images"}
+    </button>
   );
 }
