@@ -144,6 +144,10 @@
                 assertion = !cfg.nginx.enable || cfg.nginx.acmeEmail != null;
                 message = "services.blog-nextjs.nginx.acmeEmail must be set when nginx is enabled.";
               }
+              {
+                assertion = cfg.nginx.enable || cfg.nginx.domain == null;
+                message = "services.blog-nextjs.nginx.enable must be true when services.blog-nextjs.nginx.domain is set.";
+              }
             ];
 
             systemd.services.blog-nextjs = {

@@ -77,6 +77,45 @@ Before applying the configuration:
 The first activation obtains the certificate through Let's Encrypt. NixOS
 renews it automatically; nginx is reloaded when the certificate changes.
 
+With `den`, the equivalent aspect can use the module's built-in nginx
+integration:
+
+```nix
+{ inputs, ... }:
+{
+  flake-file.inputs.arntanguy-fr = {
+    url = "github:arntanguy/blog-nextjs";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
+
+  den.aspects.arntanguy-fr.nixos = { host, lib, ... }:
+    assert lib.assertMsg (lib.hasAttr "public-uri" host)
+      "blog: host ${host.hostName} must have a public-uri attribute";
+    assert lib.assertMsg (lib.hasAttr "email" host)
+      "blog: host ${host.hostName} must have an email attribute";
+    {
+      imports = [ inputs.arntanguy-fr.nixosModules.default ];
+
+      services.blog-nextjs = {
+        enable = true;
+        port = 3000;
+        nginx = {
+          enable = true;
+          domain = "blog-kai.${host.public-uri}";
+          acmeEmail = host.email;
+          openFirewall = true;
+        };
+      };
+    };
+}
+```
+
+The important setting is `services.blog-nextjs.nginx.enable = true`.
+`nginx.domain` only supplies the virtual-host name; it does not enable nginx
+by itself. The module then binds the Next.js service to `127.0.0.1:3000`,
+creates the nginx virtual host, enables HTTPS, and configures ACME. This
+example intentionally contains no backup configuration.
+
 ### Deploy the Docker image from NixOS
 
 The repository can also be deployed without adding its source or flake to the
