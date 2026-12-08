@@ -1,7 +1,6 @@
 import { Post } from "@/app/blog/lib/definitions";
-import Image from "next/image";
-import Link from 'next/link';
 import { teko, prozaLibre } from '@/app/ui/fonts';
+import BlogBanner from "@/app/components/BlogBanner";
 
 export default function TagHero({tag, posts} : { tag: string, posts: Post[] })
 {
@@ -9,23 +8,21 @@ export default function TagHero({tag, posts} : { tag: string, posts: Post[] })
   const post = posts[Math.floor(Math.random() * posts.length)];
 
   return (
-    <>
-      <div className="relative">
-        <div className="w-full h-[50vh] lg:h-[60vh]">
-          <Link href="/blog">
-            { post && 
-              <div className="grid grid-cols-4">
-                <Image className="object-cover" src={post.coverImage} alt={post.title} fill />
-                </div>
-          }
-          </Link>
-        </div>
-        <div className="w-full absolute bottom-0 left-0 text-center bg-gradient-to-b hover:from-gray-50/50 hover:to-gray-200/70 from-gray-50/30 to-gray-200/40 backdrop-blur-sm p-2 md:p-4 lg:p-8">
-          <h3 className={`${prozaLibre.className} text-sm lg:text-base uppercase text-gray-800 mt-1 md:mt-2`}>{posts.length} post{posts.length > 1 ? 's' : ''} tagged</h3>
-          <h1 className={`${teko.className} text-2xl md:text-4xl uppercase font-bold tracking-wide text-gray-900`}>{tag}</h1>
-        </div>
-      </div>
-      </>
+    <BlogBanner
+      image={post?.coverImage || "/header.jpg"}
+      imageAlt={post?.title || `Posts tagged ${tag}`}
+      imageHref="/blog"
+    >
+      <p className={`${prozaLibre.className} text-xs font-semibold uppercase tracking-[0.3em] text-orange-300 sm:text-sm`}>
+        Collection
+      </p>
+      <h1 className={`${teko.className} mt-2 text-5xl font-bold uppercase leading-none tracking-wide text-white sm:text-6xl lg:text-8xl`}>
+        {tag}
+      </h1>
+      <p className={`${prozaLibre.className} mt-5 text-sm uppercase tracking-wider text-white/80 sm:text-base`}>
+        {posts.length} post{posts.length > 1 ? "s" : ""} tagged
+      </p>
+    </BlogBanner>
   );
 }
 

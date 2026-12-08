@@ -32,7 +32,7 @@ export async function PostPreview({
   return (
     <div key={slug} className="relative text-center bg-gray-100 rounded-lg hover:shadow-lg overflow-hidden">
       <div className="relative h-96">
-      <Link href={"/blog/posts/" + slug} key={slug}>
+      <Link href={"/blog/posts/" + slug} key={slug} className="relative block h-full">
           <Image
             className="object-cover hover:scale-110 ease-in duration-300"
             src={coverImage}

@@ -1,5 +1,41 @@
 This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
 
+## Nix
+
+The flake targets `x86_64-linux` and packages the Next.js standalone server.
+
+```bash
+nix run
+nix develop
+nix build
+```
+
+To use it from a NixOS configuration:
+
+```nix
+{
+  inputs.blog-nextjs.url = "github:arntanguy/blog-nextjs";
+
+  outputs = { self, nixpkgs, blog-nextjs, ... }: {
+    nixosConfigurations.server = nixpkgs.lib.nixosSystem {
+      system = "x86_64-linux";
+      modules = [
+        blog-nextjs.nixosModules.default
+        {
+          services.blog-nextjs = {
+            enable = true;
+            port = 3000;
+            environment = {
+              # Optional application environment variables.
+            };
+          };
+        }
+      ];
+    };
+  };
+}
+```
+
 ## Getting Started
 
 First, run the development server:

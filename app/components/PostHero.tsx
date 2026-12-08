@@ -1,32 +1,35 @@
 import { Post } from "@/app/blog/lib/definitions";
 import Image from "next/image";
-import Link from 'next/link';
 import { teko, prozaLibre } from '@/app/ui/fonts';
+import BlogBanner from "@/app/components/BlogBanner";
 
 export default function PostHero({post} : { post: Post })
 {
   const dateFmt = new Date(post.date).toLocaleDateString(); 
 
   return (
-    <>
-      <div className="relative">
-        <div className="w-full h-[50vh] lg:h-[60vh]">
-          <Link href="/blog">
-            <Image className="object-cover" src={post.coverImage} alt={post.title} fill />
-          </Link>
-        </div>
-        <div className="w-full absolute bottom-0 left-0 text-center bg-gradient-to-b hover:from-gray-50/50 hover:to-gray-200/70 from-gray-50/30 to-gray-200/40 backdrop-blur-sm p-2 md:p-4 lg:p-8">
-          <h1 className={`${teko.className} text-2xl md:text-4xl uppercase font-bold tracking-wide text-gray-900`}>{post.title}</h1>
-          <div className="flex items-center justify-center mt-1 md:mt-2">
-            <div className="relative w-8 h-8 rounded-full overflow-hidden">
-              <Image className="absolute top-0 left-0 object-cover shadow-lg" src={post.author.picture} alt={post.author.name} fill />
-            </div>
-            <h2 className={`${prozaLibre.className} text-lg lg:text-xl uppercase font-semibold text-gray-800 ml-4`}>{post.author.name}</h2>
+    <BlogBanner image={post.coverImage} imageAlt={post.title} imageHref="/blog">
+      <p className={`${prozaLibre.className} text-xs font-semibold uppercase tracking-[0.3em] text-orange-300 sm:text-sm`}>
+        Field notes
+      </p>
+      <h1 className={`${teko.className} mt-2 text-4xl font-bold uppercase leading-none tracking-wide text-white sm:text-5xl lg:text-7xl`}>
+        {post.title}
+      </h1>
+      <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+        <div className="flex items-center gap-3">
+          <div className="relative h-10 w-10 overflow-hidden rounded-full border-2 border-white/70">
+            <Image className="object-cover" src={post.author.picture} alt={post.author.name} fill sizes="40px" />
           </div>
-          <h3 className={`${prozaLibre.className} text-base lg:text-lg uppercase text-gray-800 mt-1 md:mt-2`}>{dateFmt}</h3>
+          <h2 className={`${prozaLibre.className} text-sm font-semibold uppercase tracking-wide text-white sm:text-base`}>
+            {post.author.name}
+          </h2>
         </div>
+        <span className="hidden h-5 w-px bg-white/40 sm:block" />
+        <time className={`${prozaLibre.className} text-sm uppercase tracking-wide text-white/80 sm:text-base`} dateTime={post.date}>
+          {dateFmt}
+        </time>
       </div>
-      </>
+    </BlogBanner>
   );
 }
 
