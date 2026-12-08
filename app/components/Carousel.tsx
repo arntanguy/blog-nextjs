@@ -105,36 +105,38 @@ export default function Carousel({
       <FullWidth fullWidth={fullWidth}>
         <div
           className={clsx(
-            background && "bg-gray-300 dark:bg-gray-700",
-            "w-full overflow-hidden rounded-xl px-3 py-6 shadow-lg sm:px-6 sm:py-8 lg:px-10 lg:py-12",
+            "relative isolate w-full overflow-hidden py-12 sm:py-16 lg:py-20",
+            background && "bg-gradient-to-b from-transparent via-gray-300/60 to-transparent dark:via-gray-700/60",
           )}
         >
-          {(carousel.title || carousel.description) && (
-            <header className="mx-auto mb-8 max-w-3xl text-center">
-              {carousel.title && <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{carousel.title}</h2>}
-              {carousel.description && <p className="mt-2 text-base text-gray-600 dark:text-gray-300">{carousel.description}</p>}
-            </header>
-          )}
-          <div className="columns-1 gap-6 sm:columns-2 lg:columns-3">
-            {images.map((image, index) => {
-              const imageIndex = images
-                .slice(0, index)
-                .filter((item) => item.type !== "video").length;
-              return (
-                <div
-                  key={`${image.url}-${index}`}
-                  className="break-inside-avoid"
-                  style={{ columnSpan: image.large ? "all" : "none" }}
-                >
-                  <MediaPlayer
-                    image={image}
-                    className={mediaClassName}
-                    showTitle={showTitle}
-                    onOpen={() => setSelectedIndex(imageIndex)}
-                  />
-                </div>
-              );
-            })}
+          <div className="relative">
+            {(carousel.title || carousel.description) && (
+              <header className="mx-auto mb-8 max-w-3xl text-center">
+                {carousel.title && <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{carousel.title}</h2>}
+                {carousel.description && <p className="mt-2 text-base text-gray-600 dark:text-gray-300">{carousel.description}</p>}
+              </header>
+            )}
+            <div className="columns-1 gap-6 sm:columns-2 lg:columns-3">
+              {images.map((image, index) => {
+                const imageIndex = images
+                  .slice(0, index)
+                  .filter((item) => item.type !== "video").length;
+                return (
+                  <div
+                    key={`${image.url}-${index}`}
+                    className="break-inside-avoid"
+                    style={{ columnSpan: image.large ? "all" : "none" }}
+                  >
+                    <MediaPlayer
+                      image={image}
+                      className={mediaClassName}
+                      showTitle={showTitle}
+                      onOpen={() => setSelectedIndex(imageIndex)}
+                    />
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       </FullWidth>
