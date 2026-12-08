@@ -17,34 +17,40 @@ export default function Navigation() {
   ];
 
   return (
-    <nav className="flex items-center flex-shrink-0 justify-between flex-wrap bg-gray-200 dark:bg-gray-800 px-2">
-      {
-      links.map((link) => { 
-        const IconComponent = link.icon;
-        const isCurrentPath = link.href === currentPath;
-        return ( 
-          <div key={link.label}>
-            <div 
-            className={
-            clsx(
-            "flex items-center rounded-lg overflow-hidden",
-            isCurrentPath ? "text-gray-800 bg-gray-300 dark:text-gray-100 dark:bg-gray-700" 
-                          : "text-gray-600 hover:text-gray-800 hover:bg-gray-300 dark:text-gray-400 dark:hover:text-gray-100 dark:hover:bg-gray-700",
-             "mr-1 md:mr-2 lg:mr-4 px-2 py-2"
-              )}>
-              <IconComponent className="w-5 h-5 md:w-7 md:h-7 mr-1 md:mr-2" />
-              <Link key={link.href} href={link.href} 
-              className={`${prozaLibre.className}
-              font-semibold text-lg md:text-xl tracking-tight lg:tracking-wider rounded-lg`}>
-                {link.label}
+    <nav
+      aria-label="Primary navigation"
+      className="sticky top-0 z-40 flex min-h-12 items-center justify-between border-b border-gray-300/70 bg-gray-200/95 px-1.5 shadow-sm backdrop-blur-md dark:border-gray-700/70 dark:bg-gray-800/95 sm:px-2"
+    >
+      <ul className="flex min-w-0 items-center gap-1">
+        {links.map((link) => {
+          const IconComponent = link.icon;
+          const isCurrentPath =
+            link.href === '/'
+              ? currentPath === '/'
+              : currentPath === link.href || currentPath.startsWith(`${link.href}/`);
+
+          return (
+            <li key={link.label}>
+              <Link
+                href={link.href}
+                aria-current={isCurrentPath ? 'page' : undefined}
+                aria-label={link.label}
+                title={link.label}
+                className={clsx(
+                  `${prozaLibre.className} flex items-center rounded-lg px-2 py-1.5 text-sm font-semibold tracking-tight transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 sm:px-3 sm:py-2 sm:text-base lg:text-lg lg:tracking-wider`,
+                  isCurrentPath
+                    ? 'bg-gray-300 text-gray-800 dark:bg-gray-700 dark:text-gray-100'
+                    : 'text-gray-600 hover:bg-gray-300 hover:text-gray-800 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-gray-100',
+                )}
+              >
+                <IconComponent className="h-5 w-5 shrink-0 sm:mr-2 sm:h-6 sm:w-6" aria-hidden="true" />
+                <span className="sr-only sm:not-sr-only">{link.label}</span>
               </Link>
-              </div>
-            </div> )
-      })
-    }
-        {/* Fill space to align the remaining items to the right */}
-        <div className="grow" />
-        <ThemeToggle />
-      </nav>
+            </li>
+          );
+        })}
+      </ul>
+      <ThemeToggle />
+    </nav>
   );
 }

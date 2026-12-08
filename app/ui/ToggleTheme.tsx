@@ -8,21 +8,18 @@ export default function ThemeToggle() {
   const { theme, setTheme } = useTheme()
 
   return (
-    <div className="flex flex-col justify-center ml-3">
+    <div className="ml-1 flex shrink-0 flex-col justify-center sm:ml-3">
       <button
-      name="light-switch"
-      className="light-switch"
-      onClick={() => {
-        console.log("clicked");
-        if (theme === 'dark') {
-          return setTheme('light')
-        }
-        return setTheme('dark')
-      }}
-    >
-        <SunIconOutline className="hidden dark:block w-6 h-6 text-gray-500 hover:text-gray-800" />
-        <MoonIconOutline className="dark:hidden w-6 h-6 text-gray-500 hover:text-gray-200" />
+        type="button"
+        name="light-switch"
+        aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+        title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+        className="light-switch rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-gray-300 hover:text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:hover:bg-gray-700 dark:hover:text-gray-200"
+        onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+      >
+        <SunIconOutline className="hidden h-6 w-6 dark:block" aria-hidden="true" />
+        <MoonIconOutline className="h-6 w-6 dark:hidden" aria-hidden="true" />
       </button>
-      </div>
+    </div>
   )
 }
