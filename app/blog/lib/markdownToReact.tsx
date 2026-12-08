@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable @next/next/no-img-element -- Markdown images need their natural dimensions. */
 
 import Markdown from 'markdown-to-jsx'
 import Link from 'next/link'
@@ -10,28 +11,39 @@ import React from 'react';
 import Strava from '@/app/components/Strava'
 import FullWidth from '@/app/components/FullWidth';
 import clsx from 'clsx';
+import ImageLightbox from '@/app/components/ImageLightbox';
+import { useState } from 'react';
 
 export function MarkdownImage({ src, caption, credits, fullWidth = false } : { src: string, caption: string, credits?: string, fullWidth?: boolean }) {
-  console.log("Image src: " + src + " fullwidth: " + fullWidth);
+  const [open, setOpen] = useState(false);
   return <>
           <FullWidth fullWidth={fullWidth} padding={false} >
-          <div className={ clsx(
-            "relative overflow-hidden not-prose my-2 md:my-2",
-            fullWidth ?
-            "w-full my-2 md:my-2"
-            : "h-[300px] w-full" 
-      ) }>
-            {/* <Image src={src} alt={alt} className="w-full h-full object-contain object-center transition duration-200 group-hover:scale-110" fill /> */}
-            {/* XXX: Using next/image does not work without specifying height */}
-            <img src={src} alt={caption} className="w-full h-full object-contain object-center transition duration-200 group-hover:scale-110" />
+          <figure className={ clsx("not-prose my-6 overflow-hidden rounded-xl bg-white shadow-lg dark:bg-gray-800", fullWidth ? "w-full" : "mx-auto max-w-4xl") }>
+            <button
+              type="button"
+              className="group block w-full cursor-zoom-in text-left focus:outline-none focus:ring-2 focus:ring-primary dark:focus:ring-primaryDark"
+              onClick={() => setOpen(true)}
+              aria-label={`Open ${caption || "image"} fullscreen`}
+            >
+              <img src={src} alt={caption} className="block h-auto w-full object-contain transition duration-500 group-hover:scale-[1.02]" />
+            </button>
             { (caption || credits) &&
-              <figcaption className="italic ml-4 sm:ml-10 md:ml-20 lg:ml-30 p-2 md:p-4 bg-gray-200 dark:bg-gray-700 rounded-lg">
-              { caption && <p className="text-gray-600 dark:text-gray-300">{caption}</p> }
-              { credits && <p className="text-gray-400 dark:text-gray-400">Credits: {credits}</p> }
+              <figcaption className="border-t border-gray-200/80 px-4 py-3 dark:border-gray-700/80">
+              { caption && <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{ caption }</p> }
+              { credits && <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">Credits: {credits}</p> }
               </figcaption>
             }
-          </div>
+          </figure>
           </FullWidth>
+          {open && (
+            <ImageLightbox
+              items={[{ src, alt: caption, title: caption, description: credits ? `Credits: ${credits}` : undefined }]}
+              index={0}
+              onClose={() => setOpen(false)}
+              onPrevious={() => {}}
+              onNext={() => {}}
+            />
+          )}
         </>;
 } 
 
