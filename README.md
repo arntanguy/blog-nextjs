@@ -36,6 +36,47 @@ To use it from a NixOS configuration:
 }
 ```
 
+For a public HTTPS deployment, enable the module's nginx integration. Nginx
+terminates TLS, while the blog service listens only on localhost:
+
+```nix
+{
+  inputs.blog-nextjs.url = "github:arntanguy/blog-nextjs";
+
+  outputs = { self, nixpkgs, blog-nextjs, ... }: {
+    nixosConfigurations.server = nixpkgs.lib.nixosSystem {
+      system = "x86_64-linux";
+      modules = [
+        blog-nextjs.nixosModules.default
+        {
+          services.blog-nextjs = {
+            enable = true;
+            port = 3000;
+            nginx = {
+              enable = true;
+              domain = "blog.arntanguy.fr";
+              acmeEmail = "admin@example.org";
+              openFirewall = true;
+            };
+          };
+        }
+      ];
+    };
+  };
+}
+```
+
+Before applying the configuration:
+
+1. Point the domain's DNS `A`/`AAAA` record at the server.
+2. Ensure the server is reachable on TCP ports 80 and 443. NixOS opens them
+   automatically when `openFirewall = true`.
+3. Replace the example ACME email address.
+4. Apply the host configuration with `sudo nixos-rebuild switch --flake .#server`.
+
+The first activation obtains the certificate through Let's Encrypt. NixOS
+renews it automatically; nginx is reloaded when the certificate changes.
+
 ## Getting Started
 
 First, run the development server:

@@ -110,15 +110,48 @@
               default = {};
               description = "Additional environment variables for blog-nextjs.";
             };
+
+            nginx = {
+              enable = lib.mkEnableOption "nginx HTTPS serving for blog-nextjs";
+
+              domain = lib.mkOption {
+                type = lib.types.nullOr lib.types.str;
+                default = null;
+                description = "Public hostname served by nginx.";
+              };
+
+              acmeEmail = lib.mkOption {
+                type = lib.types.nullOr lib.types.str;
+                default = null;
+                description = "Email address used by Let's Encrypt for ACME registration.";
+              };
+
+              openFirewall = lib.mkOption {
+                type = lib.types.bool;
+                default = true;
+                description = "Open TCP ports 80 and 443 in the NixOS firewall.";
+              };
+            };
           };
 
           config = lib.mkIf cfg.enable {
+            assertions = [
+              {
+                assertion = !cfg.nginx.enable || cfg.nginx.domain != null;
+                message = "services.blog-nextjs.nginx.domain must be set when nginx is enabled.";
+              }
+              {
+                assertion = !cfg.nginx.enable || cfg.nginx.acmeEmail != null;
+                message = "services.blog-nextjs.nginx.acmeEmail must be set when nginx is enabled.";
+              }
+            ];
+
             systemd.services.blog-nextjs = {
               description = "blog-nextjs";
               wantedBy = [ "multi-user.target" ];
               after = [ "network.target" ];
               environment = {
-                HOSTNAME = "0.0.0.0";
+                HOSTNAME = if cfg.nginx.enable then "127.0.0.1" else "0.0.0.0";
                 NODE_ENV = "production";
                 PORT = toString cfg.port;
               } // cfg.environment;
@@ -130,6 +163,30 @@
                 StateDirectory = "blog-nextjs";
               };
             };
+
+            services.nginx = lib.mkIf cfg.nginx.enable {
+              enable = true;
+              recommendedProxySettings = true;
+              recommendedTlsSettings = true;
+              virtualHosts.${cfg.nginx.domain} = {
+                enableACME = true;
+                forceSSL = true;
+                locations."/" = {
+                  proxyPass = "http://127.0.0.1:${toString cfg.port}";
+                  proxyWebsockets = true;
+                };
+              };
+            };
+
+            security.acme = lib.mkIf cfg.nginx.enable {
+              acceptTerms = true;
+              defaults.email = cfg.nginx.acmeEmail;
+            };
+
+            networking.firewall.allowedTCPPorts = lib.mkIf (cfg.nginx.enable && cfg.nginx.openFirewall) [
+              80
+              443
+            ];
           };
         };
     };
