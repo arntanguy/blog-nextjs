@@ -21,15 +21,15 @@
 
         nativeBuildInputs = [
           pkgs.nodejs_22
-          pkgs.pnpm_10
+          pkgs.pnpm_12
           pkgs.pnpmConfigHook
         ];
 
         pnpmDeps = pkgs.fetchPnpmDeps {
           inherit (finalAttrs) pname version src;
-          pnpm = pkgs.pnpm_10;
+          pnpm = pkgs.pnpm_12;
           fetcherVersion = 5;
-          hash = "sha256-vChUAdalulqXVxm64N7ciCuFK7F1lA77fuivqOwunbw=";
+          hash = "sha256-nzRC6bBipYynPiZq7ob0ErnXGhzJYATBFsoS/Ne88hY=";
         };
 
         buildPhase = ''
@@ -78,7 +78,7 @@
       devShells.${system}.default = pkgs.mkShell {
         packages = [
           pkgs.nodejs_22
-          pkgs.pnpm_10
+          pkgs.pnpm_12
         ];
         shellHook = ''
           echo "blog-nextjs development environment"

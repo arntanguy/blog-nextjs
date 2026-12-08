@@ -3,12 +3,12 @@ FROM node:22-alpine AS base
 # Install dependencies only when needed
 FROM base AS deps
 # Install system dependencies for sharp and native modules
-RUN apk add --no-cache libc6-compat vips-dev python3 make g++ \
+RUN apk add --no-cache libc6-compat python3 make g++ \
     && corepack enable pnpm
 WORKDIR /app
 
 # Install dependencies with pnpm
-COPY package.json pnpm-lock.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 
 # Rebuild the source code only when needed
