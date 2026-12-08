@@ -109,7 +109,7 @@ export default function Carousel({
             background && "bg-gradient-to-b from-transparent via-gray-300/60 to-transparent dark:via-gray-700/60",
           )}
         >
-          <div className="relative">
+          <div className="relative mx-auto max-w-6xl px-3 sm:px-6 lg:px-8">
             {(carousel.title || carousel.description) && (
               <header className="mx-auto mb-8 max-w-3xl text-center">
                 {carousel.title && <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{carousel.title}</h2>}
