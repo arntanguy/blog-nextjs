@@ -14,11 +14,11 @@ export default function ThemeToggle() {
         name="light-switch"
         aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
         title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-        className="light-switch rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-gray-300 hover:text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:hover:bg-gray-700 dark:hover:text-gray-200"
+        className="light-switch rounded-lg p-1 text-gray-500 transition-colors hover:bg-gray-300 hover:text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:hover:bg-gray-700 dark:hover:text-gray-200 sm:p-1.5"
         onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
       >
-        <SunIconOutline className="hidden h-6 w-6 dark:block" aria-hidden="true" />
-        <MoonIconOutline className="h-6 w-6 dark:hidden" aria-hidden="true" />
+        <SunIconOutline className="hidden h-5 w-5 dark:block sm:h-6 sm:w-6" aria-hidden="true" />
+        <MoonIconOutline className="h-5 w-5 dark:hidden sm:h-6 sm:w-6" aria-hidden="true" />
       </button>
     </div>
   )
