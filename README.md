@@ -77,6 +77,80 @@ Before applying the configuration:
 The first activation obtains the certificate through Let's Encrypt. NixOS
 renews it automatically; nginx is reloaded when the certificate changes.
 
+### Deploy the Docker image from NixOS
+
+The repository can also be deployed without adding its source or flake to the
+NixOS configuration. Publish the image as `arntanguy/blog-nextjs` (Docker Hub
+or another configured registry), then reference an immutable digest from the
+host configuration:
+
+```nix
+{ ... }:
+
+{
+  virtualisation.docker.enable = true;
+
+  virtualisation.oci-containers = {
+    backend = "docker";
+    containers.blog-nextjs = {
+      image = "arntanguy/blog-nextjs@sha256:REPLACE_WITH_IMAGE_DIGEST";
+      ports = [ "127.0.0.1:3000:3000" ];
+      environment = {
+        HOSTNAME = "0.0.0.0";
+        NODE_ENV = "production";
+        PORT = "3000";
+      };
+      autoStart = true;
+    };
+  };
+
+  services.nginx = {
+    enable = true;
+    recommendedProxySettings = true;
+    recommendedTlsSettings = true;
+    virtualHosts."blog.arntanguy.fr" = {
+      enableACME = true;
+      forceSSL = true;
+      locations."/" = {
+        proxyPass = "http://127.0.0.1:3000";
+        proxyWebsockets = true;
+      };
+    };
+  };
+
+  security.acme = {
+    acceptTerms = true;
+    defaults.email = "admin@example.org";
+  };
+
+  networking.firewall.allowedTCPPorts = [ 80 443 ];
+}
+```
+
+The first activation enables Docker, pulls the image, and starts the
+`blog-nextjs` systemd-managed container. The container is reachable only from
+the host; public traffic goes through nginx over HTTPS. Point DNS for
+`blog.arntanguy.fr` to the server and apply the configuration with:
+
+```bash
+sudo nixos-rebuild switch --flake .#server
+```
+
+To publish an image from this repository:
+
+```bash
+docker build -t arntanguy/blog-nextjs:2026-12-08 .
+docker push arntanguy/blog-nextjs:2026-12-08
+docker pull arntanguy/blog-nextjs:2026-12-08
+docker image inspect --format '{{index .RepoDigests 0}}' arntanguy/blog-nextjs:2026-12-08
+```
+
+Replace `REPLACE_WITH_IMAGE_DIGEST` with the digest returned by the last
+command. To update the deployment, publish a new image, change the digest in
+the NixOS configuration, and run `nixos-rebuild switch` again. Pinning the
+digest prevents an unchanged NixOS configuration from silently receiving a
+different application image.
+
 ## Getting Started
 
 First, run the development server:
