@@ -11,7 +11,7 @@ export default function PostHero({post} : { post: Post })
     <>
       <div className="relative">
         <div className="w-full h-[50vh] lg:h-[60vh]">
-          <Link href="/blog">
+          <Link href="/blog" className="relative block h-full">
             <Image className="object-cover" src={post.coverImage} alt={post.title} fill />
           </Link>
         </div>

@@ -22,6 +22,7 @@ export default function RootLayout({
     //  this element. This only applies to the html tag itself, not its children
     <html 
       lang="en"
+      data-scroll-behavior="smooth"
       // relative is needed by framer motion
       // See https://github.com/framer/motion/issues/1853
       className={`scroll-smooth relative`}

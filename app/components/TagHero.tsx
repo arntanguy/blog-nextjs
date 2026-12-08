@@ -12,7 +12,7 @@ export default function TagHero({tag, posts} : { tag: string, posts: Post[] })
     <>
       <div className="relative">
         <div className="w-full h-[50vh] lg:h-[60vh]">
-          <Link href="/blog">
+          <Link href="/blog" className="relative block h-full">
             { post && 
               <div className="grid grid-cols-4">
                 <Image className="object-cover" src={post.coverImage} alt={post.title} fill />
