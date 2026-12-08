@@ -7,17 +7,18 @@ import PostHero from "@/app/components/PostHero";
 // dynamic metadata
 // XXX: Duplicates reading the post data with the page
 // How to avoid this duplication?
-export async function generateMetadata( { params } : { params: { slug: string } } ) {
-  const post = await getPostBySlug(params.slug);
+export async function generateMetadata( { params } : { params: Promise<{ slug: string }> } ) {
+  const { slug } = await params;
+  const post = await getPostBySlug(slug);
 
   return {
     title: post.title
   }
 }
 
-export default async function PostPage( { params } : { params: { slug: string } } )
+export default async function PostPage( { params } : { params: Promise<{ slug: string }> } )
 {
-  const slug = params.slug;
+  const { slug } = await params;
   const post = await getPostBySlug(slug);
 
   return (
