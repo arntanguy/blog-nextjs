@@ -44,7 +44,10 @@ directly without a separate Docker build step:
 ```
 
 The host can then use nginx and ACME to proxy HTTPS traffic to
-`127.0.0.1:3000`, as shown in the NixOS deployment example below.
+`127.0.0.1:3000`, as shown in the NixOS deployment example below. Keep the
+catch-all `locations."/"` proxy: it forwards `/_next/image` to Next.js so
+server-side image resizing is applied. Do not replace it with a filesystem
+`root` or `alias` for `/_next`.
 
 To use it from a NixOS configuration:
 
@@ -149,8 +152,9 @@ integration:
 The important setting is `services.blog-nextjs.nginx.enable = true`.
 `nginx.domain` only supplies the virtual-host name; it does not enable nginx
 by itself. The module then binds the Next.js service to `127.0.0.1:3000`,
-creates the nginx virtual host, enables HTTPS, and configures ACME. This
-example intentionally contains no backup configuration.
+creates the nginx virtual host, enables HTTPS, and configures ACME. Its
+catch-all proxy also forwards `/_next/image` to Next.js for server-side image
+resizing. This example intentionally contains no backup configuration.
 
 ### Deploy the Docker image from NixOS
 
