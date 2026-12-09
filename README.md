@@ -156,12 +156,87 @@ creates the nginx virtual host, enables HTTPS, and configures ACME. Its
 catch-all proxy also forwards `/_next/image` to Next.js for server-side image
 resizing. This example intentionally contains no backup configuration.
 
+To deploy the Docker image published by CI instead of importing the blog
+flake, use a separate Den aspect:
+
+```nix
+{ den, ... }:
+{
+  den.aspects.arntanguy-fr-docker.nixos =
+  {
+    nixos = { config, host, lib, ... }:
+    assert lib.assertMsg (lib.hasAttr "public-uri" host)
+      "blog: host ${host.hostName} must have a public-uri attribute";
+    assert lib.assertMsg (lib.hasAttr "email" host)
+      "blog: host ${host.hostName} must have an email attribute";
+    {
+      virtualisation.docker.enable = true;
+
+      virtualisation.oci-containers = {
+        backend = "docker";
+        containers.blog-nextjs = {
+          image = "ghcr.io/arntanguy/blog-nextjs:latest";
+          pull = "always";
+          ports = [ "127.0.0.1:3000:3000" ];
+          environment = {
+            HOSTNAME = "0.0.0.0";
+            NODE_ENV = "production";
+            PORT = "3000";
+          };
+          autoStart = true;
+        };
+      };
+
+      # The OCI module pulls with --pull=always whenever this service starts.
+      # Make every NixOS generation restart it, so a switch downloads the
+      # image currently published by CI.
+      systemd.services."docker-blog-nextjs".restartTriggers = [
+        config.system.nixos.label
+      ];
+
+      services.nginx = {
+        enable = true;
+        recommendedProxySettings = true;
+        recommendedTlsSettings = true;
+        virtualHosts."blog-kai.${host.public-uri}" = {
+          enableACME = true;
+          forceSSL = true;
+          locations."/" = {
+            proxyPass = "http://127.0.0.1:3000";
+            proxyWebsockets = true;
+          };
+        };
+      };
+
+      security.acme = {
+        acceptTerms = true;
+        defaults.email = host.email;
+      };
+
+      networking.firewall.allowedTCPPorts = [ 80 443 ];
+    };
+  };
+}
+```
+
+Run `nixos-rebuild switch` as usual. The server-side Docker daemon pulls the
+current `latest` image during the `docker-blog-nextjs` service restart, and
+nginx continues to terminate HTTPS and proxy all paths—including
+`/_next/image`—to the container. `latest` is convenient for CI-driven
+deployment but is mutable; use an image digest instead when reproducibility
+is more important. The service uses Docker as root. To inspect images
+interactively without `sudo`, add the deploying user to
+`users.users.<name>.extraGroups = [ "docker" ]` and start a new login session;
+otherwise use `sudo docker ...`.
+
 ### Deploy the Docker image from NixOS
 
 The repository can also be deployed without adding its source or flake to the
-NixOS configuration. Publish the image as `arntanguy/blog-nextjs` (Docker Hub
-or another configured registry), then reference an immutable digest from the
-host configuration:
+NixOS configuration. The CI workflow publishes
+`ghcr.io/arntanguy/blog-nextjs`. After the first publication, change the
+package visibility to **Public** in the package's GitHub settings; public GHCR
+images can then be pulled without registry credentials. Reference an immutable
+digest from the host configuration:
 
 ```nix
 { ... }:
@@ -172,7 +247,7 @@ host configuration:
   virtualisation.oci-containers = {
     backend = "docker";
     containers.blog-nextjs = {
-      image = "arntanguy/blog-nextjs@sha256:REPLACE_WITH_IMAGE_DIGEST";
+      image = "ghcr.io/arntanguy/blog-nextjs@sha256:REPLACE_WITH_IMAGE_DIGEST";
       ports = [ "127.0.0.1:3000:3000" ];
       environment = {
         HOSTNAME = "0.0.0.0";
@@ -220,10 +295,10 @@ To publish an image from this repository:
 ```bash
 nix build .#docker -o result-docker
 docker load < result-docker
-docker tag blog-nextjs:latest arntanguy/blog-nextjs:2026-12-08
-docker push arntanguy/blog-nextjs:2026-12-08
-docker pull arntanguy/blog-nextjs:2026-12-08
-docker image inspect --format '{{index .RepoDigests 0}}' arntanguy/blog-nextjs:2026-12-08
+docker tag blog-nextjs:latest ghcr.io/arntanguy/blog-nextjs:2026-12-08
+docker push ghcr.io/arntanguy/blog-nextjs:2026-12-08
+docker pull ghcr.io/arntanguy/blog-nextjs:2026-12-08
+docker image inspect --format '{{index .RepoDigests 0}}' ghcr.io/arntanguy/blog-nextjs:2026-12-08
 ```
 
 Replace `REPLACE_WITH_IMAGE_DIGEST` with the digest returned by the last
