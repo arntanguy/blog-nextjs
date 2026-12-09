@@ -5,7 +5,7 @@ import Markdown from 'markdown-to-jsx'
 import Link from 'next/link'
 import Carousel from '@/app/components/Carousel'
 import Video from '@/app/components/video'
-import Image from 'next/image'
+import { LoadingImage } from '@/app/components/LoadingImage'
 import { Post } from '@/app/blog/lib/definitions';
 import React from 'react';
 import Strava from '@/app/components/Strava'
@@ -21,11 +21,16 @@ export function MarkdownImage({ src, caption, credits, fullWidth = false } : { s
           <figure className={ clsx("not-prose my-6 overflow-hidden rounded-xl bg-white shadow-lg dark:bg-gray-800", fullWidth ? "w-full" : "mx-auto max-w-4xl") }>
             <button
               type="button"
-              className="group block w-full cursor-zoom-in text-left focus:outline-none focus:ring-2 focus:ring-primary dark:focus:ring-primaryDark"
+              className="group relative block w-full cursor-zoom-in text-left focus:outline-none focus:ring-2 focus:ring-primary dark:focus:ring-primaryDark"
               onClick={() => setOpen(true)}
               aria-label={`Open ${caption || "image"} fullscreen`}
             >
-              <img src={src} alt={caption} className="block h-auto w-full object-contain transition duration-500 group-hover:scale-[1.02]" />
+              <LoadingImage
+                src={src}
+                alt={caption}
+                className="block h-auto w-full object-contain group-hover:scale-[1.02]"
+                wrapperClassName="w-full"
+              />
             </button>
             { (caption || credits) &&
               <figcaption className="border-t border-gray-200/80 px-4 py-3 dark:border-gray-700/80">

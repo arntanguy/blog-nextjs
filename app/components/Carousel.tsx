@@ -7,6 +7,7 @@ import ImageLightbox, { LightboxItem } from "@/app/components/ImageLightbox";
 import FullWidth from "@/app/components/FullWidth";
 import ReactPlayer from "react-player";
 import clsx from "clsx";
+import { LoadingImage } from "@/app/components/LoadingImage";
 
 type MediaPlayerProps = {
   image: CarouselImage;
@@ -42,21 +43,23 @@ export function MediaPlayer({ image, onOpen, className = "", showTitle = true }:
       {onOpen ? (
         <button
           type="button"
-          className="group block w-full cursor-zoom-in text-left focus:outline-none focus:ring-2 focus:ring-primary dark:focus:ring-primaryDark"
+          className="group relative block w-full cursor-zoom-in text-left focus:outline-none focus:ring-2 focus:ring-primary dark:focus:ring-primaryDark"
           onClick={onOpen}
           aria-label={`Open ${image.title || "image"} fullscreen`}
         >
-          <img
+          <LoadingImage
             src={image.url}
             alt={image.title || image.description || ""}
             className="block h-auto w-full object-contain transition duration-500 group-hover:scale-[1.02]"
+            wrapperClassName="w-full"
           />
         </button>
       ) : (
-        <img
+        <LoadingImage
           src={image.url}
           alt={image.title || image.description || ""}
           className="block h-full w-full object-contain"
+          wrapperClassName="h-full w-full"
         />
       )}
       {showTitle && (image.title || image.description) && (

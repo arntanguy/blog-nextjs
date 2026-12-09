@@ -4,23 +4,14 @@ import Link from 'next/link';
 import { LinkIcon } from '@heroicons/react/24/outline';
 import Footer from '@/app/components/portfolio/Footer';
 import CVComponent from './CV';
-import Image from 'next/image';
+import { LoadingNextImage } from '@/app/components/LoadingImage';
 import Keyword from '@/app/components/Keyword';
 import SocialButtons from '@/app/components/Social';
 import { PortfolioSocials } from '@/app/components/Social';
-import { Suspense } from 'react' 
-import { shimmer } from '@/app/ui/animations';
 
 export const metadata: Metadata = {
   title: 'Portfolio | Arnaud TANGUY',
 };
-
-const LoadingAvatarSkeleton = () =>
-{
-  return (
-    <div className={`${shimmer} relative overflow-hidden w-full h-full !rounded-full dark:bg-gray-700`}></div>
-  )
-}
 
 export default function Page() {
   return (
@@ -28,9 +19,13 @@ export default function Page() {
       <div className="h-screen my-auto grid grid-cols-1 md:grid-cols-2 items-center justify-center">
       <div className="w-full flex flex-col items-center justify-center">
           <div className="relative w-[200px] h-[200px] sm:w-[350px] sm:h-[350px] lg:w-[450px] lg:h-[450px]">
-          <Suspense fallback={<LoadingAvatarSkeleton />}>
-            <Image src="/portfolio/arnaud_tanguy_2.jpg" alt="Photo of Arnaud TANGUY" className="object-cover rounded-full" fill />
-          </Suspense>
+          <LoadingNextImage
+            src="/portfolio/arnaud_tanguy_2.jpg"
+            alt="Photo of Arnaud TANGUY"
+            className="rounded-full object-cover"
+            fill
+            wrapperClassName="h-full w-full overflow-hidden rounded-full"
+          />
           </div>
       </div>
       <div className="w-full flex flex-col items-center justify-center p-2">

@@ -1,8 +1,7 @@
 "use client";
-/* eslint-disable @next/next/no-img-element -- The lightbox displays arbitrary natural image dimensions. */
-
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { LoadingImage } from "@/app/components/LoadingImage";
 
 export type LightboxItem = {
   src: string;
@@ -72,12 +71,14 @@ export default function ImageLightbox({
           &times;
         </button>
 
-        <img
+        <LoadingImage
           key={item.src}
           src={item.src}
           alt={item.alt}
           className="max-h-[calc(100vh-12rem)] max-w-[calc(100vw-2rem)] object-contain shadow-2xl sm:max-w-[calc(100vw-8rem)]"
+          wrapperClassName="max-h-[calc(100vh-12rem)] max-w-[calc(100vw-2rem)] sm:max-w-[calc(100vw-8rem)]"
           onLoad={() => setLoading(false)}
+          onError={() => setLoading(false)}
         />
 
         {loading && (

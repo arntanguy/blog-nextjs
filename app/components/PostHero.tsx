@@ -1,5 +1,5 @@
 import { Post } from "@/app/blog/lib/definitions";
-import Image from "next/image";
+import { LoadingNextImage } from "@/app/components/LoadingImage";
 import { teko, prozaLibre } from '@/app/ui/fonts';
 import BlogBanner from "@/app/components/BlogBanner";
 
@@ -18,7 +18,14 @@ export default function PostHero({post} : { post: Post })
       <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
         <div className="flex items-center gap-3">
           <div className="relative h-10 w-10 overflow-hidden rounded-full border-2 border-white/70">
-            <Image className="object-cover" src={post.author.picture} alt={post.author.name} fill sizes="40px" />
+            <LoadingNextImage
+              className="object-cover"
+              src={post.author.picture}
+              alt={post.author.name}
+              fill
+              sizes="40px"
+              wrapperClassName="h-full w-full"
+            />
           </div>
           <h2 className={`${prozaLibre.className} text-sm font-semibold uppercase tracking-wide text-white sm:text-base`}>
             {post.author.name}

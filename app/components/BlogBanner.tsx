@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { LoadingNextImage } from "@/app/components/LoadingImage";
 
 type Props = {
   image: string;
@@ -17,13 +17,14 @@ export default function BlogBanner({
   align = "bottom",
 }: Props) {
   const imageElement = (
-    <Image
+    <LoadingNextImage
       src={image}
       alt={imageAlt}
       fill
       priority
       className="object-cover transition-transform duration-700 ease-out"
       sizes="100vw"
+      wrapperClassName="absolute inset-0"
     />
   );
 

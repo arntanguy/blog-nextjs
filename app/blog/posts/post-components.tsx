@@ -1,6 +1,6 @@
 import { Author } from "@/app/blog/lib/definitions";
-import Image from "next/image";
 import Link from "next/link";
+import { LoadingNextImage } from "@/app/components/LoadingImage";
 import { teko } from "@/app/ui/fonts";
 import {getPostBySlug, getAllPosts, getPostsByTag} from '@/app/blog/lib/actions'
 import { Post} from "@/app/blog/lib/definitions";
@@ -33,11 +33,12 @@ export async function PostPreview({
     <div key={slug} className="relative text-center bg-gray-100 rounded-lg hover:shadow-lg overflow-hidden">
       <div className="relative h-96">
       <Link href={"/blog/posts/" + slug} key={slug} className="relative block h-full">
-          <Image
+          <LoadingNextImage
             className="object-cover hover:scale-110 ease-in duration-300"
             src={coverImage}
             alt={title}
             fill
+            wrapperClassName="h-full w-full"
           />
       </Link>
       </div>
