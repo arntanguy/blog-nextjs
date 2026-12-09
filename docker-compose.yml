@@ -1,6 +1,6 @@
 version: '3'
 services:
   nextjs:
-    image: arntanguy/arntanguy-blog:latest
+    image: ghcr.io/arntanguy/blog-nextjs:latest
     ports:
       - 3232:3000

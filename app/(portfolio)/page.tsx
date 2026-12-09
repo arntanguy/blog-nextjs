@@ -34,19 +34,19 @@ export default function Page() {
           </div>
       </div>
       <div className="w-full flex flex-col items-center justify-center p-2">
-        <AnimatedText text="Research Engineer in Robotics and Computer Vision" className="!text-3xl md:!text-4xl lg:!text-6xl !text-left" />
+        <AnimatedText text="CNRS Research Engineer in Robotics and Computer Vision" className="!text-3xl md:!text-4xl lg:!text-6xl !text-left" />
         <p className="my-4 text-base font-medium">
-          I am an experienced <Keyword>C++ Software Engineer</Keyword> with over <Keyword>8 years</Keyword> of expertise in <Keyword>Humanoid Robotics</Keyword> and <Keyword>Computer Vision</Keyword>.
+          I am an experienced <Keyword>C++ Software Engineer</Keyword> with over <Keyword>12 years</Keyword> of expertise in <Keyword>Humanoid Robotics</Keyword> and <Keyword>Computer Vision</Keyword>.
         </p>
         <p className="px-6 my-2 text-base italic font-medium">
-          My work centers on designing, developing, and maintaining advanced, user-friendly control software for complex robotic systems—including humanoids, quadrupeds, and manipulators. I am committed to open science and reproducibility, ensuring that all research outcomes are accessible and verifiable. My current focus is on integrating robust DevOps and build systems to streamline the entire development pipeline, from developer experience to reliable deployment on real-world robotic platforms.
+          My work centers on designing, developing, and maintaining advanced, user-friendly control software for complex robotic systems—including humanoids, quadrupeds, and manipulators. I am committed to open science and reproducibility, ensuring that all research outcomes are accessible and verifiable. My current focus is on integrating robust DevOps and build systems (including Nix to streamline the entire development pipeline, from developer experience to reliable deployment on real-world robotic platforms.
         </p>
           <p className="my-2 text-base italic font-medium">
             I have contributed as a research engineer at leading institutions, including{" "}
             <Keyword title="Computer Science, Robotics and Microelectronics Laboratory of Montpellier, Montpellier, France">LIRMM</Keyword>,{" "}
             <Keyword title="Joint Robotics Laboratory, Tsukuba, Japan">JRL</Keyword>, and{" "}
             <Keyword title="Laboratory of Computer Science, Signals and Systems, Sophia-Antipolis, France">I3S</Keyword>.
-            During my career, I have had the privilege of working under the mentorship of
+            During my career, I have had the privilege of working under the mentorship of{" "}
             <Keyword>Abderrahmane Kheddar</Keyword> and <Keyword>Andrew Comport</Keyword>.
             My efforts have culminated in the development of the <Keyword>mc_rtc</Keyword> robotics framework.
           </p>
