@@ -1,5 +1,3 @@
-# See https://mxd.codes/articles/docker-ci-cd-for-nextjs-with-github-actions
-#
 name: Docker Build & Publish
 
 on:
@@ -15,8 +13,8 @@ jobs:
       - name: Check out repository code 🛎️
         uses: actions/checkout@v4
 
-      - name: Set up Docker Buildx 🚀
-        uses: docker/setup-buildx-action@v3
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
 
       - name: Login to Docker Hub 🚢
         uses: docker/login-action@v3
@@ -24,12 +22,16 @@ jobs:
           username: ${{ secrets.DOCKER_HUB_USERNAME}}
           password: ${{ secrets.DOCKER_HUB_ACCESS_TOKEN}}
 
-      - name: Build and push 🏗️
-        uses: docker/build-push-action@v2
-        with:
-          context: .
-          file: ./Dockerfile
-          push: true
-          tags: |
-            ${{ secrets.DOCKER_HUB_USERNAME}}/arntanguy-blog:${{ github.sha }}
-            ${{ secrets.DOCKER_HUB_USERNAME}}/arntanguy-blog:latest
+      - name: Build Nix Docker image 🏗️
+        run: nix build .#docker -o result-docker
+
+      - name: Load and publish image 🚢
+        env:
+          IMAGE_NAME: ${{ secrets.DOCKER_HUB_USERNAME }}/arntanguy-blog
+        run: |
+          set -euo pipefail
+          docker load < result-docker
+          docker tag blog-nextjs:latest "$IMAGE_NAME:${GITHUB_SHA}"
+          docker tag blog-nextjs:latest "$IMAGE_NAME:latest"
+          docker push "$IMAGE_NAME:${GITHUB_SHA}"
+          docker push "$IMAGE_NAME:latest"

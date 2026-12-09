@@ -214,7 +214,9 @@ sudo nixos-rebuild switch --flake .#server
 To publish an image from this repository:
 
 ```bash
-docker build -t arntanguy/blog-nextjs:2026-12-08 .
+nix build .#docker -o result-docker
+docker load < result-docker
+docker tag blog-nextjs:latest arntanguy/blog-nextjs:2026-12-08
 docker push arntanguy/blog-nextjs:2026-12-08
 docker pull arntanguy/blog-nextjs:2026-12-08
 docker image inspect --format '{{index .RepoDigests 0}}' arntanguy/blog-nextjs:2026-12-08
