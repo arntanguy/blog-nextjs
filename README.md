@@ -6,9 +6,45 @@ The flake targets `x86_64-linux` and packages the Next.js standalone server.
 
 ```bash
 nix run
-nix develop
+nix develop # or use `direnv allow`
 nix build
 ```
+
+Build a Docker/OCI image directly from the flake:
+
+```bash
+nix build .#docker
+docker load < result
+docker run --rm -p 3000:3000 blog-nextjs:latest
+```
+
+The generated image contains the Nix-built standalone application and Node.js
+runtime. It listens on port 3000 and runs the same launcher as `nix run`.
+This is a minimal application container, not a full NixOS system container
+and does not run systemd.
+
+When the blog flake is an input of the host flake, NixOS can load the image
+directly without a separate Docker build step:
+
+```nix
+{ inputs, pkgs, ... }:
+{
+  virtualisation.docker.enable = true;
+
+  virtualisation.oci-containers = {
+    backend = "docker";
+    containers.blog-nextjs = {
+      image = "blog-nextjs:latest";
+      imageFile = inputs.blog-nextjs.packages.${pkgs.system}.docker;
+      ports = [ "127.0.0.1:3000:3000" ];
+      autoStart = true;
+    };
+  };
+}
+```
+
+The host can then use nginx and ACME to proxy HTTPS traffic to
+`127.0.0.1:3000`, as shown in the NixOS deployment example below.
 
 To use it from a NixOS configuration:
 

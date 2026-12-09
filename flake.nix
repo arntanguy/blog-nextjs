@@ -68,6 +68,26 @@
       packages.${system} = {
         default = blog;
         blog-nextjs = blog;
+        docker = pkgs.dockerTools.buildLayeredImage {
+          name = "blog-nextjs";
+          tag = "latest";
+          contents = [
+            blog
+            pkgs.nodejs_22
+          ];
+          config = {
+            Cmd = [ "${blog}/bin/blog-nextjs" ];
+            Env = [
+              "NODE_ENV=production"
+              "HOSTNAME=0.0.0.0"
+              "PORT=3000"
+            ];
+            ExposedPorts = {
+              "3000/tcp" = {};
+            };
+            WorkingDir = "${blog}";
+          };
+        };
       };
 
       apps.${system}.default = {
